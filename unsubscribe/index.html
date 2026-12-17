@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unsubscribe &middot; Pikzy</title>
+<meta name="description" content="Pikzy Unsubscribe">
+<style>
+  :root {
+    --bg: #ffffff;
+    --panel: #f5f7f7;
+    --text: #12201f;
+    --muted: #5c6b6a;
+    --accent: #0f7a5a;
+    --rule: #dde4e3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #070f11;
+      --panel: #0e1a1c;
+      --text: #eef4f3;
+      --muted: #9aacab;
+      --accent: #46e0a0;
+      --rule: #1d2d2f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding-block: 32px;
+    padding-inline: 20px;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  main { max-width: 46rem; margin: 0 auto; }
+  nav { margin-bottom: 36px; padding-bottom: 20px; border-bottom: 1px solid var(--rule); }
+  nav a {
+    margin-right: 18px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+  }
+  nav a:hover, nav a[aria-current="page"] { color: var(--accent); }
+  h1 { margin: 0 0 8px; font-size: 1.85rem; line-height: 1.25; letter-spacing: -0.01em; }
+  h2 { margin: 40px 0 12px; font-size: 1.2rem; letter-spacing: -0.005em; }
+  h3 { margin: 28px 0 8px; font-size: 1rem; }
+  p { margin: 0 0 16px; }
+  ul { margin: 0 0 16px; padding-left: 22px; }
+  li { margin-bottom: 8px; }
+  li > ul { margin-top: 8px; }
+  hr { margin: 36px 0; border: 0; border-top: 1px solid var(--rule); }
+  a { color: var(--accent); }
+  code {
+    padding: 2px 5px;
+    background: var(--panel);
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  strong { font-weight: 650; }
+  footer {
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../">Pikzy</a><a href="../privacy/">Privacy Policy</a><a href="../terms/">Terms of Service</a></nav>
+<div data-pikzy-unsubscribe-page>
+<h1>Unsubscribe from Pikzy emails</h1>
+<p id="unsub-message">Stop getting Pikzy news by email? You can turn it back on any
+time in the app, under Settings.</p>
+<p><button id="unsub-button" type="button" style="font:inherit;font-weight:700;padding:10px 22px;border:0;border-radius:999px;background:var(--accent);color:var(--bg);cursor:pointer;">Unsubscribe</button></p>
+</div>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var u = params.get('u'), c = params.get('c'), t = params.get('t');
+  var button = document.getElementById('unsub-button');
+  var message = document.getElementById('unsub-message');
+  if (!u || !c || !t) {
+    button.hidden = true;
+    message.textContent = 'This link is incomplete. Use the Unsubscribe link at the bottom of a Pikzy email, or turn off Pikzy news in the app.';
+    return;
+  }
+  button.addEventListener('click', function () {
+    button.disabled = true;
+    button.textContent = 'Unsubscribing...';
+    fetch("https://rozdrvvmpbnawuioskxk.supabase.co/functions/v1/newsletter-unsubscribe", {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ u: u, c: c, t: t })
+    }).then(function (res) {
+      return res.json().then(function (body) { return { ok: res.ok, body: body }; });
+    }).then(function (r) {
+      if (r.ok) {
+        button.hidden = true;
+        message.textContent = "You're unsubscribed. You won't get Pikzy news by email any more.";
+      } else {
+        button.disabled = false;
+        button.textContent = 'Unsubscribe';
+        message.textContent = (r.body && r.body.error) || 'That did not work. Please try again.';
+      }
+    }).catch(function () {
+      button.disabled = false;
+      button.textContent = 'Unsubscribe';
+      message.textContent = 'Could not reach Pikzy. Check your connection and try again.';
+    });
+  });
+})();
+</script>
+<footer>Pikzy &middot; <a href="mailto:support@pikzyapp.com">support@pikzyapp.com</a></footer>
+</main>
+</body>
+</html>
